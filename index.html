@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3004328740856834"
+     crossorigin="anonymous"></script>
+     <meta name="google-adsense-account" content="ca-pub-3004328740856834">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AuraGen Pro | AI Studio</title>
+    <style>
+        :root { --bg: #0b0d11; --sidebar: #12151c; --accent: #6366f1; --text: #f3f4f6; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar UI */
+        .sidebar { width: 320px; background: var(--sidebar); border-right: 1px solid #232834; padding: 25px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; z-index: 10; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 5px; }
+        .logo span { background: var(--accent); color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; margin-left: 5px; }
+
+        label { font-size: 0.7rem; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; display: block; }
+        textarea, select { width: 100%; background: #000; border: 1px solid #303642; border-radius: 10px; padding: 12px; color: white; font-size: 0.9rem; margin-bottom: 8px; }
+        
+        .magic-btn { background: rgba(99, 102, 241, 0.1); border: 1px solid var(--accent); color: #a5b4fc; padding: 8px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; width: 100%; margin-bottom: 10px; font-weight: 600; }
+        .gen-btn { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 1rem; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+        .gen-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Workspace */
+        .workspace { flex: 1; display: flex; flex-direction: column; padding: 20px; background: radial-gradient(circle at center, #1e1b4b, #0b0d11); position: relative; justify-content: center; align-items: center; }
+        .viewport { width: 100%; height: 100%; border-radius: 20px; background: rgba(0,0,0,0.4); border: 1px solid #232834; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        
+        #result { max-width: 95%; max-height: 85vh; border-radius: 12px; display: none; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+
+        /* Loader */
+        .loader-box { text-align: center; display: none; }
+        .spinner { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Fixed Save Controls */
+        .download-bar { position: absolute; bottom: 30px; display: none; flex-direction: column; align-items: center; gap: 8px; }
+        .dl-btn { background: #10b981; color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
+        .hint { font-size: 0.7rem; color: #9ca3af; background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 20px; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .sidebar { width: 100%; height: auto; border-right: none; padding: 20px; }
+            .workspace { height: 550px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">AURAGEN <span>PRO</span></div>
+        
+        <label>Prompt</label>
+        <textarea id="prompt" rows="4" placeholder="Describe your vision..."></textarea>
+        <button class="magic-btn" onclick="magicExpand()">✨ Magic Expand</button>
+
+        <label>Art Style</label>
+        <select id="style">
+            <option value="photorealistic, 8k, raw photo, masterwork">Realistic 📸</option>
+            <option value="anime style, japanese digital art, studio ghibli, high detail">Anime Style 🎌</option>
+            <option value="cyberpunk aesthetic, futuristic, neon glow, detailed">Cyberpunk 🌆</option>
+            <option value="cartoon style, 3d render, pixar, vibrant">Cartoon 🎨</option>
+            <option value="oil painting, textured, masterpiece, artistic">Oil Painting 🖌️</option>
+        </select>
+
+        <label>Orientation</label>
+        <select id="ratio">
+            <option value="1:1">1:1 Square</option>
+            <option value="16:9">16:9 Landscape</option>
+            <option value="9:16">9:16 Portrait</option>
+        </select>
+
+        <button class="gen-btn" id="genBtn" onclick="generate()">GENERATE IMAGE</button>
+    </aside>
+
+    <main class="workspace">
+        <div class="viewport">
+            <div class="loader-box" id="loader">
+                <div class="spinner"></div>
+                <p style="font-size: 0.8rem; color: #9ca3af;">Rendering Masterpiece...</p>
+            </div>
+            
+            <img id="result" src="" alt="AI Output">
+            
+            <div class="download-bar" id="dlBar">
+                <button class="dl-btn" id="saveBtn" onclick="forceDownload()">SAVE TO DEVICE</button>
+                <span class="hint">Or long-press image to save</span>
+            </div>
+        </div>
+    </main>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        function magicExpand() {
+            const p = document.getElementById('prompt');
+            if(!p.value) return;
+            p.value += ", hyper-realistic, extremely detailed, masterpiece, cinematic lighting, sharp focus";
+        }
+
+        async function generate() {
+            const prompt = document.getElementById('prompt').value;
+            const style = document.getElementById('style').value;
+            const ratio = document.getElementById('ratio').value;
+            const img = document.getElementById('result');
+            const loader = document.getElementById('loader');
+            const genBtn = document.getElementById('genBtn');
+            const dlBar = document.getElementById('dlBar');
+
+            if (!prompt) return alert("Write a prompt first!");
+
+            img.style.display = 'none';
+            dlBar.style.display = 'none';
+            loader.style.display = 'block';
+            genBtn.disabled = true;
+
+            let w=1024, h=1024;
+            if(ratio === "16:9") { w=1280; h=720; }
+            if(ratio === "9:16") { w=720; h=1280; }
+
+            const seed = Math.floor(Math.random() * 999999);
+            const finalPrompt = encodeURIComponent(`${prompt}, ${style}`);
+            
+            // Flux-Schnell for speed (<10s)
+            const url = `https://image.pollinations.ai/prompt/${finalPrompt}?width=${w}&height=${h}&seed=${seed}&model=flux-schnell&nologo=true`;
+
+            img.crossOrigin = "anonymous"; 
+            img.src = url;
+
+            img.onload = () => {
+                loader.style.display = 'none';
+                img.style.display = 'block';
+                dlBar.style.display = 'flex';
+                genBtn.disabled = false;
+            };
+        }
+
+        // --- NEW CANVAS BRIDGE DOWNLOAD (FIXES MOBILE) ---
+        async function forceDownload() {
+            const img = document.getElementById('result');
+            const canvas = document.getElementById('canvas');
+            const btn = document.getElementById('saveBtn');
+            
+            btn.innerText = "Processing...";
+            
+            try {
+                // 1. Draw image to a local canvas
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                ctx.drawImage(img, 0, 0);
+
+                // 2. Convert canvas to a local Data URL
+                const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+
+                // 3. Create a temporary download link
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `AuraGen_${Date.now()}.jpg`;
+                
+                // 4. Trigger click
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                btn.innerText = "SUCCESS!";
+                setTimeout(() => btn.innerText = "SAVE TO DEVICE", 2000);
+            } catch (e) {
+                // Final Fallback for extremely secure browsers
+                window.open(img.src, '_blank');
+                btn.innerText = "SAVE TO DEVICE";
+                alert("If it didn't download, please long-press the image to save it!");
+            }
+        }
+    </script>
+</body>
+</html>
